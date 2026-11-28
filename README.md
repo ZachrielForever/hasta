@@ -13,7 +13,7 @@ target (Lorica) instead of the whole fleet.
 ## Structure
 
 - `Containerfile` — bootc image: fedora-bootc 44 base, OGC kernel RPMs
-  fetched at build time, KDE Plasma (Wayland) session + SDDM, and an
+  fetched at build time, KDE Plasma (Wayland) session + PLM (plasma-login-manager), and an
   optional test harness baked behind `LUMO_TEST_HARNESS=1`.
 - `.github/workflows/build-image.yaml` — builds `:test` (harness) and
   `:latest` (clean release) on every push to `main`, asserts the session
@@ -26,7 +26,7 @@ target (Lorica) instead of the whole fleet.
 
 - `ghcr.io/zachrielforever/hasta:latest` — clean release, no test users.
 - `ghcr.io/zachrielforever/hasta:test` — adds user `lorica` (password
-  `lorica`), sshd with the Lumo key, and SDDM autologin for VM rounds.
+  `lorica`), sshd with the Lumo key, and PLM autologin for VM rounds.
 
 ## Boot / test flow
 
@@ -42,7 +42,7 @@ sudo podman run --rm --privileged --security-opt label=type:unconfined_t \
 
 Then boot the qcow2 under qemu and watch the serial console (kernel
 banner proves the OGC kernel). Over SSH (port-forwarded or tailnet),
-`systemctl status sddm plasma` verifies the graphical session.
+`systemctl status plasmalogin plasma` verifies the graphical session.
 
 Later, rebase real hardware onto the pushed image:
 

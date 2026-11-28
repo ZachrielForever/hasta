@@ -35,12 +35,12 @@ RUN dnf -y install /tmp/rpms/*.rpm \
     && dnf clean all
 
 # --- desktop session: KDE Plasma (Wayland) + SDDM ---
-RUN dnf -y install plasma-desktop sddm sddm-wayland-plasma \
+RUN dnf -y install plasma-desktop plasma-login-manager \
     konsole dolphin xdg-desktop-portal-kde pipewire pipewire-pulse \
     wireplumber NetworkManager plasma-nm polkit \
     && dnf clean all
 
-RUN systemctl enable sddm NetworkManager
+RUN systemctl enable plasmalogin NetworkManager
 
 # --- test plumbing (Lorica harness only) ------------------------
 # LUMO_TEST_HARNESS=1 bakes in: preset user 'lorica' (password
@@ -55,11 +55,10 @@ RUN if [ "$LUMO_TEST_HARNESS" = "1" ]; then \
       && install -D -m 600 /tmp/lumo-test-key.pub /home/lorica/.ssh/authorized_keys \
       && chown -R lorica:lorica /home/lorica/.ssh \
       && dnf -y install openssh-server \
-      && mkdir -p /etc/ssh \
+      && mkdir -p /etc/ssh /etc/plasmalogin.conf.d \
       && echo 'PasswordAuthentication yes' > /etc/ssh/sshd_config.d/50-lorica-test.conf \
       && echo 'PubkeyAuthentication yes' >> /etc/ssh/sshd_config.d/50-lorica-test.conf \
       && systemctl enable sshd \
-      && mkdir -p /etc/sddm.conf.d \
-      && printf '[Autologin]\nUser=lorica\nSession=plasma.desktop\n' > /etc/sddm.conf.d/99-test-autologin.conf; \
+      && printf "[Autologin]\nUser=lorica\nSession=plasma.desktop\n" > /etc/plasmalogin.conf.d/99-test-autologin.conf; \
     fi \
     && rm -f /tmp/lumo-test-key.pub

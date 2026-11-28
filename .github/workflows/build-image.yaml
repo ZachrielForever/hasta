@@ -28,11 +28,11 @@ jobs:
 
       - name: 'Assert session stack (test image)'
         run: |
-          for pkg in plasma-desktop sddm sddm-wayland-plasma konsole \
+          for pkg in plasma-desktop plasma-login-manager konsole \
                      dolphin pipewire NetworkManager bootc linux-firmware; do
             podman run --rm hasta:test rpm -q "$pkg"
           done
-          podman run --rm hasta:test systemctl cat sddm.service > /dev/null
+          podman run --rm hasta:test systemctl cat plasmalogin.service > /dev/null
           echo "session stack + units OK"
 
       - name: 'Build (clean release, no harness)'
@@ -44,7 +44,7 @@ jobs:
             echo "FAIL: lorica user present in release build" >&2; exit 1
           fi
           if podman run --rm --entrypoint=sh hasta:release \
-             test -e /etc/sddm.conf.d/99-test-autologin.conf; then
+             test -e /etc/plasmalogin.conf.d/99-test-autologin.conf; then
             echo "FAIL: autologin config in release build" >&2; exit 1
           fi
           echo "release is clean"

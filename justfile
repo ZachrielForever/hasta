@@ -21,7 +21,7 @@ export out="/var/tmp/hasta.tar":
 check has_session:
   #!/bin/bash
   set -euo pipefail
-  for pkg in plasma-desktop sddm sddm-wayland-plasma konsole dolphin pipewire NetworkManager; do
+  for pkg in plasma-desktop plasma-login-manager konsole dolphin pipewire NetworkManager; do
     if ! podman run --rm hasta:local rpm -q "$pkg" > /dev/null; then
       echo "MISSING: $pkg" >&2; exit 1
     fi
