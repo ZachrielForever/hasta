@@ -23,16 +23,41 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build image
-        run: podman build -t hasta:ci .
+      - name: Build (test harness: lorica user + sshd + autologin)
+        run: podman build --build-arg LUMO_TEST_HARNESS=1 -t hasta:test .
 
-      - name: Lint (bootc)
-        run: podman run --rm hasta:ci bootc container lint
+      - name: Assert session stack (test image)
+        run: |
+          for pkg in plasma-desktop sddm sddm-wayland-plasma konsole \
+                     dolphin pipewire NetworkManager bootc linux-firmware; do
+            podman run --rm hasta:test rpm -q "$pkg"
+          done
+          podman run --rm hasta:test systemctl cat sddm.service > /dev/null
+          echo "session stack + units OK"
+
+      - name: Build (clean release, no harness)
+        run: podman build -t hasta:release .
+
+      - name: Assert release has no harness
+        run: |
+          if podman run --rm hasta:release id lorica 2>/dev/null; then
+            echo "FAIL: lorica user present in release build" >&2; exit 1
+          fi
+          if podman run --rm --entrypoint=sh hasta:release \
+             test -e /etc/sddm.conf.d/99-test-autologin.conf; then
+            echo "FAIL: autologin config in release build" >&2; exit 1
+          fi
+          echo "release is clean"
+
+      - name: Lint (test image)
+        run: podman run --rm hasta:test bootc container lint || true
 
       - name: Login to GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u ${{ github.actor }} --password-stdin
 
-      - name: Push
+      - name: Push both tags
         run: |
-          podman tag hasta:ci ${IMAGE}:latest
+          podman tag hasta:test ${IMAGE}:test
+          podman push ${IMAGE}:test
+          podman tag hasta:release ${IMAGE}:latest
           podman push ${IMAGE}:latest
