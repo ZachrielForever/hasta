@@ -1,23 +1,17 @@
 # hasta — ground-up bootc image for Lorica
-# Base: upstream Fedora bootc, no Bazzite/ucore inheritance.
-# Kernel: OGC kernel layered via pinned RPMs (DXC-0/ogc-kernel-rpm).
+# Base: upstream Fedora bootc (current stable), no Bazzite/ucore inheritance.
+# Kernel: OGC kernel via uBlue's akmods OCI feed (same route Bazzite uses).
 
 # ARGs declared here populate FROM lines only; each stage redeclares
 # what it uses (podman multi-stage scoping gotcha).
-ARG FEDORA_VERSION=44
+ARG FEDORA_VERSION=45
 
 # ---------------------------------------------------------------
-# Stage: fetch — pull pinned OGC kernel RPMs at build time
+# Stage: akmods — OGC kernel RPMs (FROM scratch image, RPM payload)
+# Pin = akmods tag: ogc-<fedora>-<kernel-version>
 # ---------------------------------------------------------------
-FROM scratch AS fetch
-ARG OGC_VERSION=7.3.5-ogc3.1.fc44.x86_64
-ARG OGC_URL=https://github.com/DXC-0/ogc-kernel-rpm/releases/download/kernel-${OGC_VERSION}
-ADD ${OGC_URL}/kernel-${OGC_VERSION}.rpm /rpms/
-ADD ${OGC_URL}/kernel-core-${OGC_VERSION}.rpm /rpms/
-ADD ${OGC_URL}/kernel-modules-${OGC_VERSION}.rpm /rpms/
-ADD ${OGC_URL}/kernel-devel-${OGC_VERSION}.rpm /rpms/
-ADD ${OGC_URL}/kernel-devel-matched-${OGC_VERSION}.rpm /rpms/
-ADD ${OGC_URL}/kernel-headers-${OGC_VERSION}.rpm /rpms/
+ARG AKMODS_TAG=ogc-45-7.3.5-ogc3.1.fc45.x86_64
+FROM ghcr.io/ublue-os/akmods:${AKMODS_TAG} AS akmods
 
 # ---------------------------------------------------------------
 # Stage: main image
@@ -26,15 +20,16 @@ FROM quay.io/fedora/fedora-bootc:${FEDORA_VERSION}
 
 # --- base tooling: image maintenance + storage + login hardware ---
 RUN dnf -y install bootc skopeo podman btrfs-progs fprintd linux-firmware \
+    kernel-headers \
     && dnf clean all
 
 # --- OGC kernel (replaces stock Fedora kernel) ---
-COPY --from=fetch /rpms /tmp/rpms
-RUN dnf -y install /tmp/rpms/*.rpm \
-    && rm -rf /tmp/rpms \
+COPY --from=akmods /kernel-rpms /tmp/kernel-rpms
+RUN dnf -y install /tmp/kernel-rpms/*.rpm \
+    && rm -rf /tmp/kernel-rpms \
     && dnf clean all
 
-# --- desktop session: KDE Plasma (Wayland) + SDDM ---
+# --- desktop session: KDE Plasma (Wayland) + PLM greeter ---
 RUN dnf -y install plasma-desktop plasma-login-manager \
     konsole dolphin xdg-desktop-portal-kde pipewire pipewire-pulse \
     wireplumber NetworkManager plasma-nm polkit \
@@ -44,7 +39,7 @@ RUN systemctl enable plasmalogin NetworkManager
 
 # --- test plumbing (Lorica harness only) ------------------------
 # LUMO_TEST_HARNESS=1 bakes in: preset user 'lorica' (password
-# 'lorica', wheel, SDDM autologin), sshd with the Lumo ed25519 key
+# 'lorica', wheel, PLM autologin), sshd with the Lumo ed25519 key
 # from build_files/lumo-test-key.pub. Default OFF for releases.
 ARG LUMO_TEST_HARNESS=0
 
