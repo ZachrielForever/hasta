@@ -1,0 +1,38 @@
+name: Build hasta image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  IMAGE: ghcr.io/zachrielforever/hasta
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: podman build -t hasta:ci .
+
+      - name: Lint (bootc)
+        run: podman run --rm hasta:ci bootc container lint
+
+      - name: Login to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Push
+        run: |
+          podman tag hasta:ci ${IMAGE}:latest
+          podman push ${IMAGE}:latest
