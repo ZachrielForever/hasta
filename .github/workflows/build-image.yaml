@@ -23,10 +23,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build (test harness: lorica user + sshd + autologin)
+      - name: 'Build (test harness — lorica user + sshd + autologin)'
         run: podman build --build-arg LUMO_TEST_HARNESS=1 -t hasta:test .
 
-      - name: Assert session stack (test image)
+      - name: 'Assert session stack (test image)'
         run: |
           for pkg in plasma-desktop sddm sddm-wayland-plasma konsole \
                      dolphin pipewire NetworkManager bootc linux-firmware; do
@@ -35,10 +35,10 @@ jobs:
           podman run --rm hasta:test systemctl cat sddm.service > /dev/null
           echo "session stack + units OK"
 
-      - name: Build (clean release, no harness)
+      - name: 'Build (clean release, no harness)'
         run: podman build -t hasta:release .
 
-      - name: Assert release has no harness
+      - name: 'Assert release has no harness'
         run: |
           if podman run --rm hasta:release id lorica 2>/dev/null; then
             echo "FAIL: lorica user present in release build" >&2; exit 1
