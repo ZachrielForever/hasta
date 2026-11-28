@@ -32,7 +32,6 @@ grub previous-entry), matching how legion handles atomic OSTree updates.
 ## OGC kernel pinning
 
 The Containerfile pins a specific OGC kernel release (currently
-`7.3.5-ogc3.1.fc44.x86_64`, ref `ARG OGC_VERSION`). The stock Fedora
-kernel remains installed as a fallback boot entry, so a bad OGC kernel
-doesn't brick the deployment — reboot into the previous entry and rebase
-back if needed.
+`7.3.5-ogc3.1.fc44.x86_64`, ref `ARG OGC_VERSION`). The OGC kernel RPM replaces the stock Fedora kernel package in the
+image, so rollback relies on bootc's previous-deployment rollback
+rather than a second grub entry.
