@@ -36,13 +36,25 @@ flatpak --system remote-add --if-not-exists flathub \
 
 echo "==> Installing flatpaks (build-time, system-wide)..."
 
-flatpak install --system --noninteractive --or-update \
-    com.github.IsmaelMartinez.teams_for_linux \
-    com.spotify.Client \
-    dev.vencord.Vesktop \
-    com.github.tchx84.Flatseal \
-    one.floorp.Floorp \
+FLATPAKS=(
+    com.github.IsmaelMartinez.teams_for_linux
+    com.spotify.Client
+    dev.vencord.Vesktop
+    com.github.tchx84.Flatseal
+    one.ablaze.floorp
     io.mgba.mGBA
+)
+
+for app in "${FLATPAKS[@]}"; do
+    flatpak install --system --noninteractive --or-update "$app" \
+        || echo "WARN: flatpak install failed: $app (check flathub app-id)"
+done
+
+# Gate: all six must be present; a missing one is still a build failure.
+for app in "${FLATPAKS[@]}"; do
+    flatpak list --system --app | grep -q "$app" \
+        || { echo "ERROR: flatpak missing after install attempt: $app"; exit 1; }
+done
 
 echo "==> VScodium via brew (best-effort at build; brew usable at boot)..."
 
