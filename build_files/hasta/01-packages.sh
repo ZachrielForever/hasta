@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+#
+# Phase 01 — repositories and base platform packages.
+#
+# Non-handheld platform stack: greenboot (boot health checks +
+# auto-rollback), fwupd, fonts, sensors, system utilities.
+# Deliberately excludes handheld/Steam Deck specific tooling.
+set -euo pipefail
+
+echo "==> Installing platform packages..."
+
+dnf -y install \
+    bootc \
+    skopeo \
+    podman \
+    fprintd \
+    linux-firmware \
+    greenboot \
+    greenboot-default-health-checks \
+    fwupd \
+    fwupd-plugin-modem-manager \
+    google-noto-sans-cjk-fonts \
+    google-noto-emoji-fonts \
+    lato-fonts \
+    fira-code-fonts \
+    lm_sensors \
+    iio-sensor-proxy \
+    usbip \
+    xwininfo \
+    btrfs-progs \
+    policycoreutils-python-utils
+
+dnf clean all
