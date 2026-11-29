@@ -41,7 +41,8 @@ flatpak install --system --noninteractive --or-update \
     com.spotify.Client \
     dev.vencord.Vesktop \
     com.github.tchx84.Flatseal \
-    one.floorp.Floorp
+    one.floorp.Floorp \
+    io.mgba.mGBA
 
 echo "==> VScodium via brew (best-effort at build; brew usable at boot)..."
 

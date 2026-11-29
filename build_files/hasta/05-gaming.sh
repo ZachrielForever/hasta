@@ -34,7 +34,6 @@ dnf -y install \
     xrandr \
     evtest \
     hidapi \
-    mgba-qt
 
 echo "==> Installing mesa VA-API/Vulkan stack (AMD iGPU + eGPU-ready)..."
 
