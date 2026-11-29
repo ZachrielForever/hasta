@@ -9,12 +9,6 @@
 # build.sh phases.
 set -euo pipefail
 
-# Invoked from build.sh? Bail (Containerfile runs this separately).
-if [ -d /tmp/system_files ] || [ -d /tmp/kernel-rpms ]; then
-    echo "==> 09-cleanup: deferred to Containerfile offline RUN"
-    exit 0
-fi
-
 echo "==> Cleaning package caches"
 dnf clean all || true
 rm -rf /var/cache/dnf /var/cache/libdnf5 /var/log/dnf.* /var/log/dnf5.log*
@@ -22,8 +16,9 @@ rm -rf /var/cache/dnf /var/cache/libdnf5 /var/log/dnf.* /var/log/dnf5.log*
 echo "==> Resetting machine-id style residue"
 rm -f /etc/machine-id /var/lib/systemd/random-seed
 
-echo "==> Clearing journals and tmp"
+echo "==> Clearing journals, tmp, and build-time /run residue"
 rm -rf /var/log/journal/* /tmp/* /var/tmp/*
+rm -rf /run/dnf /run/plasmalogin /run/selinux-policy
 
 echo "==> Docs/man trimming"
 rm -rf /usr/share/doc/* || true

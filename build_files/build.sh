@@ -9,7 +9,7 @@ set -euo pipefail
 
 PHASE_DIR="/ctx/hasta"
 
-for phase in "${PHASE_DIR}"/[0-9]*.sh; do
+for phase in "${PHASE_DIR}"/[0-8]*.sh; do
     echo "::group::Phase: $(basename "${phase}")"
     bash "${phase}"
     echo "::endgroup::"
