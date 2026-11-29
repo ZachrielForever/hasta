@@ -1,0 +1,15 @@
+[Unit]
+Description=hasta first-boot flatpak manager
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/hasta-flatpak-manager
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=30
+StartLimitInterval=0
+
+[Install]
+WantedBy=multi-user.target

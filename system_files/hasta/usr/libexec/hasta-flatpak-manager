@@ -1,0 +1,25 @@
+#!/bin/bash
+#
+# hasta-flatpak-manager — first-boot flatpak installs for packages
+# that cannot be baked at build time (extra-data apps like Spotify
+# spawn a sandbox, which fails inside buildah on runners).
+set -euo pipefail
+
+MARKER=/var/lib/hasta/flatpak-manager.done
+mkdir -p "$(dirname "$MARKER")"
+
+FIRST_BOOT_INSTALLS=(
+    com.spotify.Client
+)
+
+for app in "${FIRST_BOOT_INSTALLS[@]}"; do
+    if ! flatpak list --system --app | grep -q "^$app$"; then
+        echo "installing first-boot flatpak: $app"
+        flatpak install --system --noninteractive --or-update "$app" \
+            || echo "WARN: first-boot install failed: $app (will retry on next boot)"
+    else
+        echo "already present: $app"
+    fi
+done
+
+touch "$MARKER"

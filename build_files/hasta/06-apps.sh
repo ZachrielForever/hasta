@@ -36,9 +36,13 @@ flatpak --system remote-add --if-not-exists flathub \
 
 echo "==> Installing flatpaks (build-time, system-wide)..."
 
+# Note: Spotify (com.spotify.Client) is NOT here — its Flathub package
+# uses extra-data (proprietary payload fetched inside the sandbox at
+# install time), which needs user namespaces and fails in buildah.
+# It installs at first boot via hasta-flatpak-manager.service, the
+# same pattern Bazzite uses for first-boot flatpaks.
 FLATPAKS=(
     com.github.IsmaelMartinez.teams_for_linux
-    com.spotify.Client
     dev.vencord.Vesktop
     com.github.tchx84.Flatseal
     one.ablaze.floorp
