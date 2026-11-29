@@ -14,7 +14,7 @@ echo "==> Adding Tailscale repository..."
 cat > /etc/yum.repos.d/tailscale.repo <<'REPO'
 [tailscale-stable]
 name=Tailscale stable
-baseurl=https://pkgs.tailscale.com/stable/fedora/$releasever/$basearch
+baseurl=https://pkgs.tailscale.com/stable/fedora/$basearch
 enabled=1
 type=rpm
 repo_gpgcheck=1
