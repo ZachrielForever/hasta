@@ -21,30 +21,30 @@ FROM ghcr.io/ublue-os/akmods:${AKMODS_TAG} AS akmods
 FROM scratch AS ctx
 COPY build_files/ /ctx/
 COPY system_files/ /system_files/
-COPY build_files/lumo-test-key.pub /tmp/lumo-test-key.pub
 
 # ---------------------------------------------------------------
 # Stage: main image
 # ---------------------------------------------------------------
 FROM quay.io/fedora/fedora-bootc:${FEDORA_VERSION}
 
-# Minimal bootstrap tooling required before phases run.
-# (dnf curl is already in base; explicit here for clarity.)
-RUN dnf -y install curl && dnf clean all
+# --- unpack build context into the image root ------------------
+# COPY --from (not RUN --mount=type=bind,from=) — the bind form
+# fails on some runner buildah versions against scratch stages.
+# These paths are removed again in 07-cleanup.
+COPY --from=ctx /ctx/ /ctx/
+COPY --from=ctx /system_files/ /tmp/system_files/
+COPY --from=akmods /kernel-rpms/ /tmp/kernel-rpms/
+COPY build_files/lumo-test-key.pub /tmp/lumo-test-key.pub
 
 # --- run all build phases (online) ------------------------------
 ARG FEDORA_VERSION
 ARG LUMO_TEST_HARNESS=0
 
-RUN --mount=type=bind,from=ctx,source=/,target=/ctx,readonly \
-    --mount=type=bind,from=akmods,src=/kernel-rpms,dst=/tmp/kernel-rpms,readonly \
-    --mount=type=bind,from=ctx,source=/system_files,target=/tmp/system_files,readonly \
-    --mount=type=bind,from=ctx,source=/tmp/lumo-test-key.pub,target=/tmp/lumo-test-key.pub,readonly \
-    /ctx/build.sh
+RUN /ctx/build.sh
 
 # --- offline cleanup (final phase, mirrors Bazzite's cleanup.sh) ---
-RUN --mount=type=bind,from=ctx,source=/,target=/ctx,readonly \
-    bash /ctx/hasta/07-cleanup.sh
+RUN bash /ctx/hasta/07-cleanup.sh \
+    && rm -rf /ctx /tmp/kernel-rpms /tmp/system_files /tmp/lumo-test-key.pub
 
 # bootc sanity gate, per legion doctrine: green gates docs/features.
 RUN bootc container lint
