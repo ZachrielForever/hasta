@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/usr/sbin/env bash
 #
 # Phase 05 — hasta system_files overlay.
 #

@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/usr/sbin/env bash
 #
 # Phase 06 — image identity and finalize.
 #

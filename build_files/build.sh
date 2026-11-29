@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/usr/sbin/env bash
 #
 # Hasta image build: orchestrator.
 # Runs numbered phase scripts from build_files/hasta/ in order,
