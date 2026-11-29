@@ -3,7 +3,7 @@
 # Phase 05 — gaming stack (Bazzite-faithful, deck-trimmed).
 #
 # Full stack: Terra repo (gamescope/umu/ntsync), Steam, controllers,
-# VA-API/mesa for the AMD iGPU, mGBA for GB/GBC/GBA. eGPU future-
+# 32-bit Vulkan + VA-API tooling for AMD iGPU (eGPU-ready).
 # proofing included; Steam-Deck-only bits (jupiter sd-mount, deck
 # session files) deliberately excluded — desktop profile.
 set -euo pipefail
@@ -35,12 +35,13 @@ dnf -y install \
     evtest \
     hidapi \
 
-echo "==> Installing mesa VA-API/Vulkan stack (AMD iGPU + eGPU-ready)..."
+echo "==> Ensuring 32-bit Vulkan + VA-API tooling (AMD iGPU + eGPU-ready)..."
 
+# fc45 folds VA-API/VDPAU drivers into mesa-dri-drivers (shipped in
+# the base image); the gaming gap is the 32-bit counterparts for
+# Wine/Proton. libva-utils for vaapi diagnostics at runtime.
 dnf -y install \
-    mesa-va-drivers \
-    mesa-vdpau-drivers \
-    mesa-vulkan-drivers \
+    mesa-dri-drivers.i686 \
     mesa-vulkan-drivers.i686 \
     libva-utils
 
