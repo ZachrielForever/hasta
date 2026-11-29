@@ -22,4 +22,19 @@ for app in "${FIRST_BOOT_INSTALLS[@]}"; do
     fi
 done
 
+# VScodium via Homebrew (ublue tap) — runtime install only
+if ! command -v codium >/dev/null 2>&1; then
+    echo "installing vscodium via brew"
+    BREW_BIN=""
+    for cand in /home/linuxbrew/.linuxbrew/bin/brew /usr/local/bin/brew; do
+        [ -x "$cand" ] && BREW_BIN="$cand" && break
+    done
+    if [ -n "$BREW_BIN" ]; then
+        "$BREW_BIN" install --cask vscodium \
+            || echo "WARN: brew vscodium failed (will retry next boot)"
+    else
+        echo "WARN: brew binary not found for vscodium install"
+    fi
+fi
+
 touch "$MARKER"

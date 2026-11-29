@@ -17,7 +17,7 @@ fi
 
 echo "==> Cleaning package caches"
 dnf clean all || true
-rm -rf /var/cache/dnf /var/cache/libdnf5 /var/log/dnf.*
+rm -rf /var/cache/dnf /var/cache/libdnf5 /var/log/dnf.* /var/log/dnf5.log*
 
 echo "==> Resetting machine-id style residue"
 rm -f /etc/machine-id /var/lib/systemd/random-seed

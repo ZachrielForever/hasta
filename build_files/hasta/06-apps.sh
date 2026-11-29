@@ -60,12 +60,9 @@ for app in "${FLATPAKS[@]}"; do
         || { echo "ERROR: flatpak missing after install attempt: $app"; exit 1; }
 done
 
-echo "==> VScodium via brew (best-effort at build; brew usable at boot)..."
-
-if command -v brew >/dev/null 2>&1; then
-    brew install --cask vscodium || echo "WARN: vscodium brew install failed; install at first boot with: brew install --cask vscodium"
-else
-    echo "WARN: brew not on PATH at build; install vscodium at first boot with: brew install --cask vscodium"
-fi
+# VScodium rides the first-boot manager alongside Spotify:
+# brew wants a writable HOME and real runtime env at install time,
+# so it cannot run inside buildah (same class as extra-data flatpaks).
+echo "==> VScodium deferred to first-boot (hasta-flatpak-manager handles it)"
 
 dnf clean all
