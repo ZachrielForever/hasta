@@ -35,7 +35,7 @@ flatpak --system remote-add --if-not-exists flathub \
     https://flathub.org/repo/flathub.flatpakrepo
 
 echo "==> Installing flatpaks (build-time, system-wide)..."
-mkdir -p /root/.cache   # mute flatpak dconf CRITICALs during install
+mkdir -p /root/.cache 2>/dev/null || true  # mute flatpak dconf CRITICALs (overlayfs /root quirk)
 
 # Note: Spotify (com.spotify.Client) is NOT here — its Flathub package
 # uses extra-data (proprietary payload fetched inside the sandbox at
