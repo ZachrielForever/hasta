@@ -13,7 +13,6 @@ dnf -y install \
     plasma-login-manager \
     plasma-nm \
     plasma-pa \
-    plasma-workspace \
     konsole \
     dolphin \
     xdg-desktop-portal-kde \
@@ -26,7 +25,7 @@ dnf -y install \
     fastfetch \
     fish
 
-# Enable the session-critical services.
-systemctl enable plasmalogin NetworkManager
+echo "==> Enabling session services..."
+systemctl enable plasmalogin NetworkManager fwupd
 
 dnf clean all

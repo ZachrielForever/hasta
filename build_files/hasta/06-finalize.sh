@@ -1,9 +1,10 @@
 #!/usr/sbin/env bash
 #
-# Phase 06 — image identity and finalize.
+# Phase 06 — image identity (online part of finalize).
 #
-# Bake image metadata (labels/environ), sanity-check the
-# deployment config, clean up junk from the build.
+# Bakes image metadata for bootc/fastfetch inspection and runs
+# sanity gates. Offline residue stripping happens in 07-cleanup.sh
+# (final offline RUN in the Containerfile).
 set -euo pipefail
 
 echo "==> Writing image metadata..."
@@ -17,18 +18,9 @@ KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}' kernel-core 2>/dev/
 BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 EOF
 
-echo "==> Sanity: enabled display-manager..."
-systemctl get-default || true
+echo "==> Sanity gates..."
 systemctl is-enabled plasmalogin NetworkManager
+test -f /usr/share/hasta/logo.ansi && echo "fastfetch logo present"
+test -f /etc/skel/.config/fastfetch/config.jsonc && echo "fastfetch config present"
 
-echo "==> Cleanup..."
-
-# dnf leftovers, docs and caches
-dnf clean all
-rm -rf /var/cache/dnf /var/cache/private /var/lib/dnf
-
-# docs/locales trimming (keep en + common)
-rm -rf /usr/share/doc/* || true
-find /usr/share/man -type f -delete 2>/dev/null || true
-
-echo "==> Hasta finalize complete."
+echo "==> Online finalize complete."

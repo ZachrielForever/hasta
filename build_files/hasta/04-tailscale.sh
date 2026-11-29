@@ -2,12 +2,14 @@
 #
 # Phase 04 — Tailscale preconfiguration.
 #
-# Installs the Tailscale repo and client; enables tailscaled.
-# Login/auth happens at first boot via `tailscale up`.
+# Installs the Tailscale client and enables tailscaled so the
+# node joins the tailnet at first boot; auth happens on-device
+# via `tailscale up`.
 set -euo pipefail
 
 echo "==> Installing Tailscale..."
 
 curl -fsSL https://tailscale.com/install.sh | sh
 
+echo "==> Enabling tailscaled..."
 systemctl enable tailscaled
