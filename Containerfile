@@ -16,7 +16,12 @@ ARG AKMODS_TAG=ogc-45-7.3.5-ogc3.1.fc45.x86_64
 FROM ghcr.io/ublue-os/akmods:${AKMODS_TAG} AS akmods
 
 # ---------------------------------------------------------------
-# Stage: ctx — build context (scripts, system_files, test key)
+# Stage: brew — Homebrew runtime for the ublue tap (VScodium etc.)
+# ---------------------------------------------------------------
+FROM ghcr.io/ublue-os/brew:latest AS brew
+
+# ---------------------------------------------------------------
+# Stage: ctx — build context (scripts, system_files, pins, key)
 # ---------------------------------------------------------------
 FROM scratch AS ctx
 COPY build_files/ /ctx/
@@ -30,10 +35,11 @@ FROM quay.io/fedora/fedora-bootc:${FEDORA_VERSION}
 # --- unpack build context into the image root ------------------
 # COPY --from (not RUN --mount=type=bind,from=) — the bind form
 # fails on some runner buildah versions against scratch stages.
-# These paths are removed again in 07-cleanup.
+# These paths are removed again in 09-cleanup.
 COPY --from=ctx /ctx/ /ctx/
 COPY --from=ctx /system_files/ /tmp/system_files/
 COPY --from=akmods /kernel-rpms/ /tmp/kernel-rpms/
+COPY --from=brew /system_files/ /tmp/brew-files/
 COPY build_files/lumo-test-key.pub /tmp/lumo-test-key.pub
 
 # --- run all build phases (online) ------------------------------
@@ -43,8 +49,8 @@ ARG LUMO_TEST_HARNESS=0
 RUN /ctx/build.sh
 
 # --- offline cleanup (final phase, mirrors Bazzite's cleanup.sh) ---
-RUN bash /ctx/hasta/07-cleanup.sh \
-    && rm -rf /ctx /tmp/kernel-rpms /tmp/system_files /tmp/lumo-test-key.pub
+RUN bash /ctx/hasta/09-cleanup.sh \
+    && rm -rf /ctx /tmp/kernel-rpms /tmp/system_files /tmp/brew-files /tmp/lumo-test-key.pub
 
 # bootc sanity gate, per legion doctrine: green gates docs/features.
 RUN bootc container lint

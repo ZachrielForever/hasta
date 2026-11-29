@@ -1,0 +1,6 @@
+# hasta system presets
+enable plasmalogin.service
+enable NetworkManager.service
+enable fwupd.service
+enable tailscaled.service
+enable sshd.service

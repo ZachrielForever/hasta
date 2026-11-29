@@ -1,0 +1,15 @@
+[Unit]
+Description=hasta first-boot: create Lumo workspace after XDG user dirs
+ConditionPathExists=!%h/Lumo
+DefaultDependencies=no
+After=systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/mkdir -p %h/Lumo
+ExecStart=/usr/bin/mkdir -p %h/Lumo/digests
+ExecStart=/usr/bin/mkdir -p %h/Lumo/scratch
+RemainAfterExit=yes
+
+[Install]
+WantedBy=default.target

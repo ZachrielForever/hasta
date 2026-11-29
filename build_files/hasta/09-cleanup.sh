@@ -1,11 +1,19 @@
 #!/usr/sbin/env bash
 #
-# Phase 07 — offline cleanup (final RUN in the Containerfile).
+# Phase 09 — offline cleanup (final RUN in the Containerfile).
+# Skipped when invoked via build.sh (phases 01-08 only);
+# the Containerfile runs it as a standalone offline RUN.
 #
 # Strips build-time residue with no network and no /tmp mounts,
 # exactly Bazzite's cleanup.sh pattern. Runs AFTER the main
 # build.sh phases.
 set -euo pipefail
+
+# Invoked from build.sh? Bail (Containerfile runs this separately).
+if [ -d /tmp/system_files ] || [ -d /tmp/kernel-rpms ]; then
+    echo "==> 09-cleanup: deferred to Containerfile offline RUN"
+    exit 0
+fi
 
 echo "==> Cleaning package caches"
 dnf clean all || true
