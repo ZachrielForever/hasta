@@ -18,6 +18,11 @@ KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}' kernel-core 2>/dev/
 BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 EOF
 
+echo "==> Fetching ublue distrobox config..."
+mkdir -p /etc/distrobox
+curl -fsSL "https://github.com/ublue-os/toolboxes/raw/refs/heads/main/apps/docker/distrobox.ini" \
+    -Lo /etc/distrobox/docker.ini
+
 echo "==> Sanity gates..."
 systemctl is-enabled plasmalogin NetworkManager
 test -f /usr/share/hasta/logo.ansi && echo "fastfetch logo present"

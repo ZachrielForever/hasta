@@ -5,3 +5,5 @@ enable fwupd.service
 enable tailscaled.service
 enable sshd.service
 enable hasta-flatpak-manager.service
+enable greenboot-healthcheck.service
+enable greenboot-task-runner.service

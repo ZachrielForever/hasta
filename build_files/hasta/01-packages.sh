@@ -28,6 +28,13 @@ dnf -y install \
     usbip \
     xwininfo \
     btrfs-progs \
-    policycoreutils-python-utils
+    policycoreutils-python-utils \
+    just \
+    distrobox \
+    snapper \
+    btrfs-assistant \
+    btrfsmaintenance \
+    stress-ng \
+    ddcutil
 
 dnf clean all
