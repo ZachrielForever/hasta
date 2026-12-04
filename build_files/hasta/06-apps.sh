@@ -42,8 +42,7 @@ flatpak --system remote-add --if-not-exists \
     --gpg-import="${KEYFILE}" \
     --title=Flathub \
     --comment="Central repository of Flatpak applications" \
-    --url=https://dl.flathub.org/repo/ \
-    flathub
+    flathub https://dl.flathub.org/repo/
 flatpak --system remote-modify --enable flathub
 
 echo "==> Flatpak app installs deferred to first boot (hasta-flatpak-manager)..."
