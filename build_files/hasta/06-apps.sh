@@ -2,9 +2,12 @@
 #
 # Phase 06 — hasta-specific applications.
 #
-# Lumo desktop app (first-party RPM, checksum-pinned), flatpaks
-# (Teams, Spotify, Vesktop, Flatseal, Floorp) on a baked flathub
-# remote, Homebrew runtime from the ublue brew stage, VScodium.
+# Lumo desktop app (first-party RPM, checksum-pinned), Homebrew
+# runtime from the ublue brew stage, and a baked-offline flathub
+# remote (definition + vendored key, no network). Flatpak app
+# installs are deferred to first boot (hasta-flatpak-manager):
+# buildah runners can't host extra-data sandboxes, and tying CI
+# to Flathub uptime burned us once already.
 set -euo pipefail
 
 echo "==> Installing Lumo desktop app (checksum-pinned first-party RPM)..."
@@ -28,13 +31,12 @@ if [ -d /tmp/brew-files ]; then
     cp -a /tmp/brew-files/. /
 fi
 
-echo "==> Baking flathub remote..."
+echo "==> Baking flathub remote (offline: definition + key only)..."
 
+# flatpak CLI ships in-image so the remote definition is functional
+# from first boot; app *installs* still happen post-boot.
 dnf -y install flatpak
-# flathub.org/dl.flathub.org .flatpakrepo/.key endpoints redirect-loop
-# as of Dec 2026; bake the remote definition + key directly instead.
-# Key is Flathub's published signing key (fingerprint 6E5C...7CAE),
-# vendored from a working green-node install.
+# Vendored key + local files only; no network fetch here.
 KEYFILE=/usr/share/hasta/flatpak/flathub.trustedkeys.gpg
 flatpak --system remote-add --if-not-exists \
     --gpg-import="${KEYFILE}" \
@@ -43,39 +45,7 @@ flatpak --system remote-add --if-not-exists \
     --url=https://dl.flathub.org/repo/ \
     flathub
 flatpak --system remote-modify --enable flathub
-# The repo summary itself serves fine; fail loudly if it doesn't.
-flatpak --system remote-ls flathub > /dev/null
 
-echo "==> Installing flatpaks (build-time, system-wide)..."
-mkdir -p /root/.cache 2>/dev/null || true  # mute flatpak dconf CRITICALs (overlayfs /root quirk)
-
-# Note: Spotify (com.spotify.Client) is NOT here — its Flathub package
-# uses extra-data (proprietary payload fetched inside the sandbox at
-# install time), which needs user namespaces and fails in buildah.
-# It installs at first boot via hasta-flatpak-manager.service, the
-# same pattern Bazzite uses for first-boot flatpaks.
-FLATPAKS=(
-    com.github.IsmaelMartinez.teams_for_linux
-    dev.vencord.Vesktop
-    com.github.tchx84.Flatseal
-    one.ablaze.floorp
-    io.mgba.mGBA
-)
-
-for app in "${FLATPAKS[@]}"; do
-    flatpak install --system --noninteractive --or-update "$app" \
-        || echo "WARN: flatpak install failed: $app (check flathub app-id)"
-done
-
-# Gate: all six must be present; a missing one is still a build failure.
-for app in "${FLATPAKS[@]}"; do
-    flatpak list --system --app | grep -q "$app" \
-        || { echo "ERROR: flatpak missing after install attempt: $app"; exit 1; }
-done
-
-# VScodium rides the first-boot manager alongside Spotify:
-# brew wants a writable HOME and real runtime env at install time,
-# so it cannot run inside buildah (same class as extra-data flatpaks).
-echo "==> VScodium deferred to first-boot (hasta-flatpak-manager handles it)"
+echo "==> Flatpak app installs deferred to first boot (hasta-flatpak-manager)..."
 
 dnf clean all

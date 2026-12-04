@@ -1,8 +1,12 @@
 #!/bin/bash
 #
-# hasta-flatpak-manager — first-boot flatpak installs for packages
-# that cannot be baked at build time (extra-data apps like Spotify
-# spawn a sandbox, which fails inside buildah on runners).
+# hasta-flatpak-manager — first-boot flatpak installs. Build-time
+# flatpak installs are a CI liability (Flathub uptime, buildah
+# sandbox limits), so all app installs land here instead. The
+# flathub remote (url + vendored key) is baked into the image;
+# this only needs network for the app payloads themselves.
+# Soft-fails: nonzero exit triggers Restart=on-failure and the
+# whole pass re-runs next boot until every app is present.
 set -euo pipefail
 
 MARKER=/var/lib/hasta/flatpak-manager.done
@@ -10,13 +14,20 @@ mkdir -p "$(dirname "$MARKER")"
 
 FIRST_BOOT_INSTALLS=(
     com.spotify.Client
+    com.github.IsmaelMartinez.teams_for_linux
+    dev.vencord.Vesktop
+    com.github.tchx84.Flatseal
+    one.ablaze.floorp
+    io.mgba.mGBA
 )
 
+FAILURES=0
 for app in "${FIRST_BOOT_INSTALLS[@]}"; do
     if ! flatpak list --system --app | grep -q "^$app$"; then
         echo "installing first-boot flatpak: $app"
         flatpak install --system --noninteractive --or-update "$app" \
-            || echo "WARN: first-boot install failed: $app (will retry on next boot)"
+            && echo "installed: $app" \
+            || { echo "WARN: first-boot install failed: $app (will retry on next boot)"; FAILURES=$((FAILURES+1)); }
     else
         echo "already present: $app"
     fi
@@ -31,10 +42,17 @@ if ! command -v codium >/dev/null 2>&1; then
     done
     if [ -n "$BREW_BIN" ]; then
         "$BREW_BIN" install --cask vscodium \
-            || echo "WARN: brew vscodium failed (will retry next boot)"
+            || { echo "WARN: brew vscodium failed (will retry next boot)"; FAILURES=$((FAILURES+1)); }
     else
         echo "WARN: brew binary not found for vscodium install"
     fi
+fi
+
+# Soft-fail: never block boot, retry next boot via Restart=on-failure.
+# The service is marked done only when every app landed.
+if [ "$FAILURES" -gt 0 ]; then
+    echo "exiting nonzero to trigger retry: ${FAILURES} app(s) pending"
+    exit 1
 fi
 
 touch "$MARKER"
