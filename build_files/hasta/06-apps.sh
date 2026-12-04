@@ -31,10 +31,8 @@ fi
 echo "==> Baking flathub remote..."
 
 dnf -y install flatpak
-# dl.flathub.org is the current canonical host; the old flathub.org
-# /repo/ path now redirect-loops.
 flatpak --system remote-add --if-not-exists flathub \
-    https://dl.flathub.org/repo/flathub.flatpakrepo
+    https://flathub.org/repo/flathub.flatpakrepo
 
 echo "==> Installing flatpaks (build-time, system-wide)..."
 mkdir -p /root/.cache 2>/dev/null || true  # mute flatpak dconf CRITICALs (overlayfs /root quirk)
