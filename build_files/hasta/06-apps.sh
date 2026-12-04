@@ -34,16 +34,10 @@ fi
 echo "==> Baking flathub remote (offline: definition + key only)..."
 
 # flatpak CLI ships in-image so the remote definition is functional
-# from first boot; app *installs* still happen post-boot.
+# from first boot; app *installs* still happen post-boot. The remote
+# itself is activated in 08-finalize, after 07-system-files has
+# placed the vendored key (ordering: place files, then activate).
 dnf -y install flatpak
-# Vendored key + local files only; no network fetch here.
-KEYFILE=/usr/share/hasta/flatpak/flathub.trustedkeys.gpg
-flatpak --system remote-add --if-not-exists \
-    --gpg-import="${KEYFILE}" \
-    --title=Flathub \
-    --comment="Central repository of Flatpak applications" \
-    flathub https://dl.flathub.org/repo/
-flatpak --system remote-modify --enable flathub
 
 echo "==> Flatpak app installs deferred to first boot (hasta-flatpak-manager)..."
 

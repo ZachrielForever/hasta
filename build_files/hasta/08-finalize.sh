@@ -1,6 +1,6 @@
 #!/usr/sbin/env bash
 #
-# Phase 06 — image identity (online part of finalize).
+# Phase 08 — image identity + activation (online part of finalize).
 #
 # Bakes image metadata for bootc/fastfetch inspection and runs
 # sanity gates. Offline residue stripping happens in 07-cleanup.sh
@@ -22,6 +22,24 @@ echo "==> Fetching ublue distrobox config..."
 mkdir -p /etc/distrobox
 curl -fsSL "https://github.com/ublue-os/toolboxes/raw/refs/heads/main/apps/docker/distrobox.ini" \
     -Lo /etc/distrobox/docker.ini
+
+echo "==> Activating flathub remote (offline: vendored key, no network)..."
+
+# Ordering note: the key was placed by 07-system-files; this phase
+# runs after, so activation is safe. All network fetches belong to
+# first boot (hasta-flatpak-manager), never here.
+KEYFILE=/usr/share/hasta/flatpak/flathub.trustedkeys.gpg
+if [ -f "${KEYFILE}" ]; then
+    flatpak --system remote-add --if-not-exists \
+        --gpg-import="${KEYFILE}" \
+        --title=Flathub \
+        --comment="Central repository of Flatpak applications" \
+        flathub https://dl.flathub.org/repo/
+    flatpak --system remote-modify --enable flathub
+else
+    echo "ERROR: vendored flathub key missing: ${KEYFILE}" >&2
+    exit 1
+fi
 
 echo "==> Sanity gates..."
 systemctl is-enabled plasmalogin NetworkManager
