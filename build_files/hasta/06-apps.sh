@@ -31,8 +31,20 @@ fi
 echo "==> Baking flathub remote..."
 
 dnf -y install flatpak
-flatpak --system remote-add --if-not-exists flathub \
-    https://flathub.org/repo/flathub.flatpakrepo
+# flathub.org/dl.flathub.org .flatpakrepo/.key endpoints redirect-loop
+# as of Dec 2026; bake the remote definition + key directly instead.
+# Key is Flathub's published signing key (fingerprint 6E5C...7CAE),
+# vendored from a working green-node install.
+KEYFILE=/usr/share/hasta/flatpak/flathub.trustedkeys.gpg
+flatpak --system remote-add --if-not-exists \
+    --gpg-import="${KEYFILE}" \
+    --title=Flathub \
+    --comment="Central repository of Flatpak applications" \
+    --url=https://dl.flathub.org/repo/ \
+    flathub
+flatpak --system remote-modify --enable flathub
+# The repo summary itself serves fine; fail loudly if it doesn't.
+flatpak --system remote-ls flathub > /dev/null
 
 echo "==> Installing flatpaks (build-time, system-wide)..."
 mkdir -p /root/.cache 2>/dev/null || true  # mute flatpak dconf CRITICALs (overlayfs /root quirk)
