@@ -1,0 +1,28 @@
+# ci smoke test for the aegis runner
+name: Aegis CI smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  smoke:
+    runs-on: self-hosted
+    steps:
+      - name: Greeting from the sentinel
+        run: |
+          echo "Hello from $(hostname)"
+          sw_vers
+          uname -m
+      - name: Fleet presence check
+        run: |
+          uptime
+          df -h / | tail -1
+          pmset -g batt | tail -1
+      - name: Tooling inventory
+        run: |
+          for t in git make clang python3; do
+            printf '%-10s %s\n' "$t" "$(command -v $t || echo missing)"
+          done
+          ls ~/tools/whisper.cpp/build/bin/whisper-cli >/dev/null 2>&1 && echo "whisper.cpp: READY" || echo "whisper.cpp: missing"
