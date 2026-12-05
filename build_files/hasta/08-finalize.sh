@@ -41,6 +41,12 @@ else
     exit 1
 fi
 
+echo "==> Setting default hostname..."
+
+# bootc installs leave hostname unset (boots as 'fedora'); give the
+# image a sane fallback. Local overrides still win via /etc/hostname.
+echo hasta > /usr/etc/hostname
+
 echo "==> Sanity gates..."
 systemctl is-enabled plasmalogin NetworkManager
 test -f /usr/share/hasta/logo.ansi && echo "fastfetch logo present"

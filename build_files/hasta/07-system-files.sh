@@ -17,7 +17,7 @@ fi
 if [ "${LUMO_TEST_HARNESS:-0}" = "1" ]; then
     echo "==> Test harness: baking in user + sshd + autologin..."
 
-    useradd -m -G wheel -s /bin/bash lorica
+    useradd -m -G wheel -s /usr/bin/fish lorica
     echo 'lorica:lorica' | chpasswd
     install -D -m 600 /tmp/lumo-test-key.pub /home/lorica/.ssh/authorized_keys
     chown -R lorica:lorica /home/lorica/.ssh
