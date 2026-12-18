@@ -44,15 +44,16 @@ dnf -y install \
     htop \
     btop \
     smartmontools \
-    ethtool \
     iw \
     mtr \
     wireguard-tools \
     tcpdump \
     borgmatic \
     power-profiles-daemon \
-    thermald \
-    systemd-oomd
+    thermald
+
+# note: ethtool ships in the fedora-bootc base; systemd-oomd units ship in
+# the systemd package and are enabled by the default preset already.
 
 echo "==> Enabling laptop services..."
 
