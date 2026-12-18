@@ -7,3 +7,8 @@ enable sshd.service
 enable hasta-flatpak-manager.service
 enable greenboot-healthcheck.service
 enable greenboot-task-runner.service
+enable power-profiles-daemon.service
+enable thermald.service
+enable fprintd.service
+enable systemd-oomd.service
+enable hasta-backup.timer

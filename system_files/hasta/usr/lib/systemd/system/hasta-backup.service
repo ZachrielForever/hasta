@@ -1,0 +1,8 @@
+[Unit]
+Description=hasta backup to hub (dominus) via borgmatic over tailscale
+Wants=network-online.target
+After=network-online.target tailscaled.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/borgmatic --config /etc/hasta/borgmatic/config.yaml

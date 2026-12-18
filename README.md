@@ -59,3 +59,13 @@ The Containerfile pins a specific OGC kernel release (currently
 `7.3.5-ogc3.1.fc44.x86_64`, ref `ARG OGC_VERSION`). The OGC kernel RPM
 replaces the stock Fedora kernel package in the image, so rollback relies
 on bootc's previous-deployment rollback rather than a second grub entry.
+
+## Laptop tooling, services and backups (2026-12)
+
+Phase 01 additionally installs: `git htop btop smartmontools ethtool iw mtr
+wireguard-tools tcpdump borgmatic power-profiles-daemon thermald systemd-oomd`,
+and enables `power-profiles-daemon thermald fprintd systemd-oomd` (plus the
+preset file). `hasta-backup.timer` runs `borgmatic` daily against
+`/etc/hasta/borgmatic/config.yaml` — a template that pushes `/var/home` and
+`/etc` to the hub (dominus) over tailscale; fill in the repo path and
+passphrase before first run.

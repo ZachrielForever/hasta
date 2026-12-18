@@ -1,0 +1,35 @@
+# hasta backup config — borgmatic pushing to the hub (dominus) over tailscale.
+#
+# BEFORE FIRST RUN:
+#   1. Create the repo path on dominus (once):
+#        ssh dominus 'sudo mkdir -p /srv/backups/lorica.borg'
+#      borg will init the repo on first backup.
+#   2. Set an ssh key for zachriel@dominus (tailnet) in ~/.ssh, and make sure
+#      `ssh dominus.tarsier-wall.ts.net true` works non-interactively.
+#   3. Replace the passphrase below (or point encryption_passcommand at a
+#      file, e.g. `cat /etc/hasta/borgmatic/passphrase`, mode 600).
+#   4. Adjust source_directories / repositories to taste.
+#
+# The hasta-backup.timer runs this daily; failures are visible via
+#   journalctl -u hasta-backup.service
+
+location:
+  source_directories:
+    - /var/home
+    - /etc
+  repositories:
+    - ssh://zachriel@dominus.tarsier-wall.ts.net/srv/backups/lorica.borg
+  encryption_passphrase: "CHANGE-ME-BEFORE-FIRST-RUN"
+
+retention:
+  keep_daily: 7
+  keep_weekly: 4
+  keep_monthly: 6
+  prefix: "lorica-"
+
+consistency:
+  checks:
+    - name: repository
+      frequency: 2 weeks
+    - name: archives
+      frequency: 4 weeks

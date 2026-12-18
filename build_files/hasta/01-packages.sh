@@ -37,4 +37,25 @@ dnf -y install \
     stress-ng \
     ddcutil
 
+echo "==> Installing laptop tooling, net utilities and backup stack..."
+
+dnf -y install \
+    git \
+    htop \
+    btop \
+    smartmontools \
+    ethtool \
+    iw \
+    mtr \
+    wireguard-tools \
+    tcpdump \
+    borgmatic \
+    power-profiles-daemon \
+    thermald \
+    systemd-oomd
+
+echo "==> Enabling laptop services..."
+
+systemctl enable power-profiles-daemon thermald fprintd systemd-oomd
+
 dnf clean all
